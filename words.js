@@ -48,11 +48,60 @@ sortie:['la sortie','出口','sɔʁ.ti','f','Où est la sortie ?','出口在哪�
 tour:['la tour Eiffel','埃菲尔铁塔','tuʁ ɛ.fɛl','f','La tour Eiffel est belle.','埃菲尔铁塔很美。'],
 panier:['le panier','篮子','pa.nje','m','Le panier est plein.','篮子满了。'],
 nuage:['le nuage','云','nɥaʒ','m','Il y a un nuage.','有一朵云。'],
-ballon:['le ballon','球','ba.lɔ̃','m','L’enfant joue au ballon.','孩子在玩球。']};
+ballon:['le ballon','球','ba.lɔ̃','m','L’enfant joue au ballon.','孩子在玩球。'],cuisiniere:['la cuisinière','炉灶','kɥi.zi.njɛʁ','f','La cuisinière est chaude.','炉灶是热的。'],
+livre:['le livre','书','livʁ','m','Je lis un livre.','我在看书。'],
+salade:['la salade','生菜；沙拉','sa.lad','f','Je lave la salade.','我洗生菜。'],
+courgette:['la courgette','西葫芦','kuʁ.ʒɛt','f','Je coupe la courgette.','我切西葫芦。'],
+aubergine:["l'aubergine",'茄子','o.bɛʁ.ʒin','f',"L'aubergine est violette.",'茄子是紫色的。'],
+oignon:["l'oignon",'洋葱','ɔ.ɲɔ̃','m',"L'oignon me fait pleurer.",'洋葱让我流眼泪。'],
+pdt:['la pomme de terre','土豆','pɔm də tɛʁ','f',"J'épluche les pommes de terre.",'我给土豆削皮。'],
+fraise:['la fraise','草莓','fʁɛz','f','La fraise est sucrée.','草莓很甜。'],
+cerise:['la cerise','樱桃','sə.ʁiz','f','Les cerises sont mûres.','樱桃熟了。'],
+peche:['la pêche','桃子','pɛʃ','f',"Montreuil était célèbre pour ses pêches.",'蒙特勒伊曾经以桃子闻名。'],
+poire:['la poire','梨','pwaʁ','f','La poire est juteuse.','梨很多汁。'],
+olive:["l'olive",'橄榄','ɔ.liv','f',"J'aime les olives de Nice.",'我喜欢尼斯的橄榄。'],
+beurre:['le beurre','黄油','bœʁ','m','Je fais fondre le beurre.','我把黄油化开。'],
+lait:['le lait','牛奶','lɛ','m','Je bois du lait.','我喝牛奶。'],
+creme:['la crème','奶油','kʁɛm','f','Une tarte avec de la crème.','加奶油的挞。'],
+farine:['la farine','面粉','fa.ʁin','f','Il faut de la farine.','需要面粉。'],
+lardons:['les lardons','培根丁','laʁ.dɔ̃','m','Je fais revenir les lardons.','我把培根丁煎香。'],
+arrosoir:["l'arrosoir",'洒水壶','a.ʁo.zwaʁ','m',"L'arrosoir est plein d'eau.",'洒水壶装满了水。'],
+puits:['le puits','水井','pɥi','m',"Je tire de l'eau du puits.",'我从井里打水。'],
+cabane:['la cabane','小木屋','ka.ban','f','La cabane est au fond du jardin.','小木屋在花园深处。'],
+poule:['la poule','母鸡','pul','f','La poule pond un œuf.','母鸡下了一个蛋。'],
+lapin:['le lapin','兔子','la.pɛ̃','m','Le lapin mange une carotte.','兔子在吃胡萝卜。'],
+canard:['le canard','鸭子','ka.naʁ','m','Le canard nage.','鸭子在游泳。'],
+mouton:['le mouton','绵羊','mu.tɔ̃','m','Le mouton donne de la laine.','绵羊产羊毛。'],
+chevre:['la chèvre','山羊','ʃɛvʁ','f','La chèvre donne du lait.','山羊产奶。'],
+ane:["l'âne",'驴','ɑn','m',"L'âne est têtu.",'驴很倔。'],
+laine:['la laine','羊毛','lɛn','f','Un pull en laine.','一件羊毛衫。'],
+herisson:['le hérisson','刺猬','e.ʁi.sɔ̃','m','Le hérisson dort sous les feuilles.','刺猬睡在树叶下面。'],
+pommier:['le pommier','苹果树','pɔ.mje','m','Le pommier est en fleurs.','苹果树开花了。'],
+cerisier:['le cerisier','樱桃树','sə.ʁi.zje','m','Le cerisier donne des cerises.','樱桃树结樱桃。'],
+pecher:['le pêcher','桃树','pe.ʃe','m','Le pêcher pousse contre le mur.','桃树贴着墙生长。'],
+poirier:['le poirier','梨树','pwa.ʁje','m','Le poirier est vieux.','这棵梨树很老了。'],
+cathedrale:['la cathédrale','大教堂','ka.te.dʁal','f','La cathédrale de Strasbourg est en grès rose.','斯特拉斯堡大教堂是用粉色砂岩建的。'],
+colombage:['la maison à colombages','木筋屋','mɛ.zɔ̃ a kɔ.lɔ̃.baʒ','f','La Maison des Tanneurs est une maison à colombages.','制革工之家是一座木筋屋。'],
+cigogne:['la cigogne','鹳鸟','si.ɡɔɲ','f',"La cigogne est le symbole de l'Alsace.",'鹳鸟是阿尔萨斯的象征。'],
+pont:['le pont','桥','pɔ̃','m','Le pont traverse la rivière.','桥横跨河面。'],
+colline:['la colline','山丘','kɔ.lin','f','La basilique est sur la colline de Fourvière.','大教堂在富维耶山上。'],
+funiculaire:['le funiculaire','缆车','fy.ni.ky.lɛʁ','m','Le funiculaire monte à Fourvière.','缆车开往富维耶山上。'],
+riviere:['la rivière','河','ʁi.vjɛʁ','f','La Saône est une rivière.','索恩河是一条（支流）河。'],
+mer:['la mer','大海','mɛʁ','f','La mer est bleue.','大海是蓝色的。'],
+palmier:['le palmier','棕榈树','pal.mje','m','Il y a des palmiers à Nice.','尼斯有棕榈树。'],
+transat:['la chaise bleue','蓝椅子','ʃɛz blø','f','La chaise bleue est un symbole de Nice.','蓝椅子是尼斯的标志。'],
+parasol:['le parasol','遮阳伞','pa.ʁa.sɔl','m','Je lis sous le parasol.','我在遮阳伞下看书。'],
+miroireau:["le miroir d'eau",'水镜','mi.ʁwaʁ do','m',"Le miroir d'eau est devant la place de la Bourse.",'水镜在交易所广场前面。'],
+tramway:['le tramway','有轨电车','tʁam.wɛ','m',"Je prends le tramway.",'我坐有轨电车。'],
+raisin:['le raisin','葡萄','ʁɛ.zɛ̃','m','Bordeaux est entourée de vignes. Le raisin est mûr.','波尔多四周都是葡萄园。葡萄熟了。']};
 // goods: [article, singular, plural, Chinese measure word, Chinese, price in cents, energy]
 const N={baguette:['une','baguette','baguettes','根','法棍',130,25],croissant:['un','croissant','croissants','个','可颂',140,20],painchoc:['un','pain au chocolat','pains au chocolat','个','巧克力面包',160,25],tarte:['une','tarte aux fraises','tartes aux fraises','个','草莓挞',380,35],
 cafe:['un','café','cafés','杯','咖啡',220,15],the:['un','thé','thés','杯','茶',350,15],eau:["un","verre d'eau","verres d'eau",'杯','水',0,5],jus:['un',"jus d'orange","jus d'orange",'杯','橙汁',420,20],gateau:['un','gâteau','gâteaux','块','蛋糕',450,30],
-pomme:['une','pomme','pommes','个','苹果',60,15],tomate:['une','tomate','tomates','个','番茄',70,12],carotte:['une','carotte','carottes','根','胡萝卜',40,12],citron:['un','citron','citrons','个','柠檬',50,5],fromage:['un','fromage','fromages','块','奶酪',450,30],poisson:['un','poisson','poissons','条','鱼',650,40],oeuf:['un','œuf','œufs','个','鸡蛋',40,12],fleur:['un','bouquet de fleurs','bouquets de fleurs','束','花',600,0]};
+pomme:['une','pomme','pommes','个','苹果',60,15],tomate:['une','tomate','tomates','个','番茄',70,12],carotte:['une','carotte','carottes','根','胡萝卜',40,12],citron:['un','citron','citrons','个','柠檬',50,5],fromage:['un','fromage','fromages','块','奶酪',450,30],poisson:['un','poisson','poissons','条','鱼',650,40],oeuf:['un','œuf','œufs','个','鸡蛋',40,12],fleur:['un','bouquet de fleurs','bouquets de fleurs','束','花',600,0],
+farine:['un','paquet de farine','paquets de farine','包','面粉',150,0],beurre:['une','plaquette de beurre','plaquettes de beurre','块','黄油',250,0],lait:['une','bouteille de lait','bouteilles de lait','瓶','牛奶',130,8],creme:['un','pot de crème','pots de crème','罐','奶油',180,0],lardons:['un','paquet de lardons','paquets de lardons','包','培根丁',220,0],olive:['un',"bocal d'olives","bocaux d'olives",'罐','橄榄',320,5],
+oignon:['un','oignon','oignons','个','洋葱',50,3],courgette:['une','courgette','courgettes','根','西葫芦',90,8],aubergine:['une','aubergine','aubergines','个','茄子',120,5],pdt:['une','pomme de terre','pommes de terre','个','土豆',40,4],salade:['une','salade','salades','棵','生菜',130,8],fraise:['une','barquette de fraises','barquettes de fraises','盒','草莓',350,20],
+cerise:['un','kilo de cerises','kilos de cerises','公斤','樱桃',700,25],peche:['une','pêche','pêches','个','桃子',90,15],poire:['une','poire','poires','个','梨',80,15],raisin:['une','grappe de raisin','grappes de raisin','串','葡萄',280,15],laine:['une','pelote de laine','pelotes de laine','团','羊毛',900,0],
+omelette:['une','omelette','omelettes','份','煎蛋卷',600,45],crepes:['une','assiette de crêpes','assiettes de crêpes','盘','可丽饼',700,45],soupe:['une',"soupe à l'oignon","soupes à l'oignon",'碗','洋葱汤',850,55],ratatouille:['une','ratatouille','ratatouilles','份','普罗旺斯炖菜',900,60],quiche:['une','quiche lorraine','quiches lorraines','个','洛林咸派',1200,70],tartepomme:['une','tarte aux pommes','tartes aux pommes','个','苹果挞',1000,55],gratin:['un','gratin dauphinois','gratins dauphinois','份','奶油焗土豆',950,65],nicoise:['une','salade niçoise','salades niçoises','份','尼斯沙拉',1000,60],lyonnaise:['une','salade lyonnaise','salades lyonnaises','份','里昂沙拉',1000,60],flammekueche:['une','tarte flambée','tartes flambées','份','阿尔萨斯火焰薄饼',1100,65],canele:['une','assiette de canelés','assiettes de canelés','盘','可露丽',900,45]};
 const U=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
 function num(n){if(n<20)return U[n];const t=n/10|0,u=n%10;
  if(t==7||t==9)return (t==7?'soixante':'quatre-vingt')+(n==71?' et onze':'-'+U[u+10]);
@@ -61,6 +110,6 @@ function num(n){if(n<20)return U[n];const t=n/10|0,u=n%10;
 const priceFr=c=>{const e=c/100|0,r=c%100;return (e?num(e)+(e>1?' euros':' euro'):'')+(r?(e?' ':'')+num(r)+(e?'':' centimes'):'')};
 const euro=c=>(c/100).toFixed(2).replace('.',',')+' €';
 const qf=(k,n)=>n==1?N[k][0]+' '+N[k][1]:num(n)+' '+N[k][2];
-const qz=(k,n)=>(n==1?'一':n==2?'两':n==3?'三':n)+N[k][3]+N[k][4];
+const qz=(k,n)=>(n==1?'一':n==2?'两':n==3?'三':n+' ')+N[k][3]+N[k][4];
 const joinFr=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' et '+a.at(-1);
 const joinZh=a=>a.length<2?a[0]:a.slice(0,-1).join('、')+'和'+a.at(-1);

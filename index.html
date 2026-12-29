@@ -2,18 +2,18 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>丁香街法语生活</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="在巴黎的一条街上生活五天，边玩边学法语。">
-<meta name="theme-color" content="#17468f">
+<meta name="description" content="种菜、做法餐、坐火车游法国，跟森林邻居们边过日子边学法语。">
+<meta name="theme-color" content="#5f7f86">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="丁香街">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css"></head><body>
 <main id="game">
-<svg id="stage" role="group" aria-label="游戏场景"><g id="world"></g><g id="me"></g></svg>
+<svg id="stage" role="group" aria-label="游戏场景"><g id="world"></g><g id="me"></g></svg><div id="grain"></div>
 <header id="hud" hidden>
   <div id="plaque"><b id="place"></b><span id="when"></span></div>
   <div id="stats"><span id="money"></span><span id="energy" title="体力"><i></i></span></div>
-  <nav><button id="bZh" aria-pressed="true">中文</button><button id="bBook">单词本 <b id="cnt">0</b></button></nav>
+  <nav><button id="bMap">地图</button><button id="bBag">背包</button><button id="bZh" aria-pressed="true">中文</button><button id="bBook">单词本 <b id="cnt">0</b></button></nav>
 </header>
 <section id="todo" hidden></section>
 <p id="toast" role="status"></p>
@@ -22,7 +22,7 @@
 <section id="title">
   <div>
     <h1>丁香街 <span lang="fr">Rue des Lilas</span></h1>
-    <p>你刚搬到巴黎。认识邻居、买面包、打工、看病、坐地铁，五天后去铁塔下野餐。全程得说法语。</p>
+    <p>你是一位小仙子，刚搬进巴黎 19 区的丁香街。种菜、养动物、做法餐、坐火车去看法国，和森林邻居们用法语过日子。</p>
     <div id="looks" role="group" aria-label="选择角色"></div>
     <div class="row"><button id="start" class="go">开始生活</button><button id="reset" hidden>重新开始</button></div>
     <small id="sure" hidden>会清空进度和单词本。再点一次“重新开始”确认。</small>
@@ -33,6 +33,7 @@
 <script src="words.js"></script>
 <script src="scenes.js"></script>
 <script src="story.js"></script>
+<script src="life.js"></script>
 <script src="game.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body></html>
