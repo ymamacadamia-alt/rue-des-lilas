@@ -9,11 +9,13 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css"></head><body>
 <main id="game">
-<svg id="stage" role="group" aria-label="游戏场景"><g id="world"></g><g id="me"></g></svg><div id="grain"></div>
+<div id="layer" aria-hidden="true"></div>
+<svg id="stage" role="group" aria-label="游戏场景"><g id="world"></g></svg>
+<svg id="measure" aria-hidden="true"><g id="probe"></g></svg><div id="grain"></div>
 <header id="hud" hidden>
   <div id="plaque"><b id="place"></b><span id="when"></span></div>
   <div id="stats"><span id="money"></span><span id="energy" title="体力"><i></i></span></div>
-  <nav><button id="bMap">地图</button><button id="bBag">背包</button><button id="bZh" aria-pressed="true">中文</button><button id="bBook">单词本 <b id="cnt">0</b></button></nav>
+  <nav><button id="bMap">地图</button><button id="bBag">背包</button><button id="bArt" aria-label="切换画风">蜡笔</button><button id="bZh" aria-pressed="true">中文</button><button id="bBook">单词本 <b id="cnt">0</b></button></nav>
 </header>
 <section id="todo" hidden></section>
 <p id="toast" role="status"></p>
@@ -24,16 +26,21 @@
     <h1>丁香街 <span lang="fr">Rue des Lilas</span></h1>
     <p>你是一位小仙子，刚搬进巴黎 19 区的丁香街。种菜、养动物、做法餐、坐火车去看法国，和森林邻居们用法语过日子。</p>
     <div id="looks" role="group" aria-label="选择角色"></div>
+    <div class="set"><span>法语难度</span><div id="level" class="seg" role="group" aria-label="法语难度"></div><span>画风</span><div id="style" class="seg" role="group" aria-label="画风"></div></div>
     <div class="row"><button id="start" class="go">开始生活</button><button id="reset" hidden>重新开始</button></div>
     <small id="sure" hidden>会清空进度和单词本。再点一次“重新开始”确认。</small>
   </div>
 </section>
 </main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wax" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="s"/><feTurbulence type="fractalNoise" baseFrequency=".55 .9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.75" result="g"/><feComposite in="s" in2="g" operator="in"/></filter></svg>
 <script src="art.js"></script>
 <script src="words.js"></script>
 <script src="scenes.js"></script>
 <script src="story.js"></script>
 <script src="life.js"></script>
+<script src="b1.js"></script>
 <script src="game.js"></script>
+<script src="render.js"></script>
+<script>boot({})</script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body></html>

@@ -131,3 +131,15 @@ button:disabled{opacity:.5;cursor:default}
 .words .no svg{opacity:.16}
 @media(max-width:640px){.fr{font-size:23px}#plaque b{font-size:19px}#todo{top:134px}#hud nav{justify-content:flex-start;gap:6px}#hud nav button{padding:4px 10px;font-size:15px}.maps{grid-template-columns:minmax(0,1fr)}.opts.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.opts.two button{padding:6px 10px}#panel{max-height:66%}.fmap{max-height:34vh}.sticky{bottom:-14px;margin-bottom:-14px}}
 #me{pointer-events:none}
+
+/* painted layer */
+#game{background:#f3ead2}#stage{z-index:1}#layer{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;transition:opacity .25s}
+#layer canvas{position:absolute;display:block}#layer.pixel canvas{image-rendering:pixelated}#me{position:absolute;left:0;top:0;width:0;height:0}
+#measure{position:absolute;width:10px;height:10px;visibility:hidden;pointer-events:none}
+#hud,#todo,#toast,#panel,#book,#title{z-index:2}#grain{z-index:1}.px #grain{display:none}
+.items svg,.card>svg,.recs svg,.words svg,#looks svg,.fmap{filter:url(#wax)}.px .items svg,.px .card>svg,.px .recs svg,.px .words svg,.px #looks svg,.px .fmap{filter:none}
+.px #panel,.px #stats,.px #todo,.px button,.px #title>div,.px #plaque{border-radius:0!important}
+.set{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;margin-bottom:16px}.seg{display:flex;gap:8px}.seg button[aria-pressed=true]{background:var(--note);font-weight:700}
+#gap{font:inherit;color:var(--blue);background:#fffdf4;border:0;border-bottom:3px solid var(--ink);padding:0 6px;max-width:100%;text-align:center}#gap.ok{color:#3f6b42;border-color:#3f6b42}
+.fr.long{font-size:22px;line-height:1.4}.letter{background:#fffdf4;border:1.5px solid var(--line);padding:16px 18px;margin:0 0 12px}.letter p{margin:0 0 8px}
+@media(max-width:640px){.fr.long{font-size:20px}}

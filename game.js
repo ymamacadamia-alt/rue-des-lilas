@@ -1,6 +1,6 @@
 const $=i=>document.getElementById(i),KEY='rue-des-lilas-1';
 const fresh=()=>({v:2,look:0,scene:'home',x:640,day:1,ch:1,done:[],t:0,money:2500,energy:80,words:{},phr:[],bag:{},zh:true,won:0,on:0,path:'',
- seeds:{carotte:2},plots:Array(8).fill(null),trees:[{k:'pecher',age:4,ripe:true},null,null,null],beasts:[],hearts:{},gifts:[],talk:{},last:{},rec:[],cooked:{},visited:[],req:null,buys:0,mini:false});
+ seeds:{carotte:2},plots:Array(8).fill(null),trees:[{k:'pecher',age:4,ripe:true},null,null,null],beasts:[],hearts:{},gifts:[],talk:{},last:{},rec:[],cooked:{},visited:[],req:null,buys:0,mini:false,art:'crayon',lv:'',gr:{},b1:{},choix:{}});
 let S=fresh(),target=null,after=null,busy=false,moving=false,reject=null,cur=null,playing=false,last=0,camX=0,shift=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 // Saves from the first version keep words, phrases, money and story progress.
@@ -13,7 +13,7 @@ const hots=()=>SC[S.scene].hot.filter(h=>!h.ch||S.ch>=h.ch);
 let voice=null;
 const pick=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));voice=v.find(v=>/fr.FR/i.test(v.lang)&&/google|amélie|audrey|thomas|natural|denise/i.test(v.name))||v.find(v=>/fr.FR/i.test(v.lang))||v[0]||null}catch{}};
 pick();try{speechSynthesis.addEventListener('voiceschanged',pick)}catch{}
-function speak(t,slow){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(voice)u.voice=voice;u.rate=slow?.55:.9;speechSynthesis.speak(u)}catch{}}
+function speak(t,slow){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(voice)u.voice=voice;u.rate=slow?.6:S.lv=='B1'?1:.88;speechSynthesis.speak(u)}catch{}}
 const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const spk=t=>`<button class="say" data-say="${esc(t)}" aria-label="朗读">${SPK}</button><button class="say" data-say="${esc(t)}" data-slow="1">慢速</button>`;
@@ -45,6 +45,18 @@ async function build(ctx,fr,extra,zh){
   $('hint').onclick=()=>{got=got.slice(0,good());if(got.length<ans.length){got.push(tiles.findIndex((t,i)=>t==ans[got.length]&&!got.includes(i)))}draw()};
   $('chk').onclick=()=>{const n=good();if(n==ans.length&&got.length==n){speak(fr);phrase(fr+'.',zh);$('ln').className='line good';$('ln').onclick=pn.querySelector('.tiles').onclick=null;$('tip').hidden=false;$('tip').textContent=zh;$('fb').innerHTML=`<div class="row"><button class="go" id="next">继续</button>${spk(fr)}</div>`;$('next').onclick=ok;$('next').focus()}
    else{speak('Pardon ?');$('tip').hidden=false;$('tip').textContent=n?`前 ${n} 个词对了，后面再想想。`:'第一个词就不对，换一个试试。'}}})}
+const plain=s=>s.toLowerCase().replace(/[’`´]/g,"'").replace(/œ/g,'oe').replace(/[.!?…,]+$/,'').replace(/\s+/g,' ').trim(),bareAcc=s=>plain(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// Typed gap. text has ___ for the gap; ans is one answer or several.
+async function fill(who,ctx,text,ans,zh,tip){
+ const A0=[].concat(ans),full=text.replace('___',A0[0]).replace(/ \([^)]*\)/g,'');cur=A0[0];let miss=0;
+ show(`<p class="ctx">${ctx}</p><form id="ff"><p class="fr" lang="fr">${text.replace('___','<input id="gap" lang="fr" aria-label="填空" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" size="'+(A0[0].length+4)+'">')}</p><div class="row" id="fb"><button class="go" id="fchk">确定</button><button type="button" id="help">提示</button></div></form><p class="tip" id="tip" hidden></p>`,who);
+ const inp=$('gap');inp.focus({preventScroll:true});
+ const good=await wait(ok=>{const t=m=>{$('tip').hidden=false;$('tip').textContent=m};$('help').onclick=()=>{miss++;t(miss>1?'答案是 '+A0[0]+'。照着写一遍。':'开头是 “'+A0[0].slice(0,Math.ceil(A0[0].length/3))+'…”，一共 '+A0[0].length+' 个字符。');inp.focus()};
+  $('ff').onsubmit=e=>{e.preventDefault();const v=inp.value;if(!plain(v))return;const hit=A0.find(a=>bareAcc(a)==bareAcc(v));
+   if(!hit){miss++;return t(miss>2?'答案是 '+A0[0]+'。'+tip:miss>1?tip:'还不对，再想想。')}
+   speak(full);phrase(full,zh);inp.value=hit;inp.readOnly=true;inp.className='ok';t((plain(hit)!=plain(v)?'对了，但注意拼写：'+hit+'。':'')+tip+' '+zh);$('fb').innerHTML=`<button class="go" type="button" id="next">继续</button>${spk(full)}`;$('ff').onsubmit=e=>e.preventDefault();$('next').onclick=()=>ok(!miss);$('next').focus()}});return good}
+// Listen to a longer passage, then answer in French. The text can be opened.
+async function story(who,fr,zh){show(`<p class="ctx">先听，听不懂再看文字。</p><div class="row">${spk(fr)}<button class="say" id="txt">看文字</button></div><div id="tx" hidden><p class="fr long" lang="fr">${fr}</p>${zhP(zh)}</div><div class="row" style="margin-top:12px"><button class="go" id="next">听懂了</button></div>`,who);speak(fr);await wait(ok=>{$('txt').onclick=()=>{$('tx').hidden=false};$('next').onclick=ok})}
 async function pay(who,c){
  let t=0,change=0;cur=c;const fr='Ça fait '+priceFr(c)+", s'il vous plaît.",cs=[2000,1000,500,200,100,50,20,10];
  show(`<p class="fr" lang="fr">${fr}</p><p class="zh">听价格付现金，给多了会找零。也可以刷卡。</p><div class="coins">${cs.map(v=>`<button data-v="${v}" class="${v>=500?'n':v<100?'c':''}">${v>=100?v/100+' €':v+' c'}</button>`).join('')}</div><div class="row"><span class="total" id="tot">0,00 €</span><button class="go" id="give">付现金</button><button id="clr">拿回来</button><button id="card">刷卡</button>${spk(fr)}</div><p class="tip" id="tip" hidden></p>`,who);speak(fr);
@@ -54,7 +66,7 @@ async function pay(who,c){
  if(how=='card'){speak("Par carte, s'il vous plaît.");phrase("Par carte, s'il vous plaît.",'刷卡，谢谢。');toast("Par carte, s'il vous plaît."+(S.zh?'　刷卡，谢谢。':''))}
  else if(change)await say(who,'Et voici votre monnaie : '+priceFr(change)+'.','这是找您的钱：'+euro(change)+'。')}
 async function order(ks,i){
- const fr=shuf(['Bonjour ! ','Bonjour, je voudrais ','Pour moi, '])[0]+joinFr(ks.map(k=>qf(...k)))+", s'il vous plaît.",f=fr.replace(/! (.)/,(m,a)=>'! '+a.toUpperCase());let c={},first=true;cur=ks;
+ const fr=shuf(['Bonjour ! ','Bonjour, je voudrais ','Pour moi, '])[0]+joinFr(ks.map(k=>qf(...k)))+", s'il vous plaît.",f=S.lv=='B1'?hardOrder(ks):fr.replace(/! (.)/,(m,a)=>'! '+a.toUpperCase());let c={},first=true;cur=ks;
  const its=['cafe','the','jus','eau','croissant','gateau'];
  show(`<p class="ctx">第 ${i} 位客人，共 3 位。听他点了什么，放进托盘。</p><div class="row">${spk(f)}<button class="say" id="txt">看文字</button></div><p class="fr" lang="fr" id="ot" hidden>${f}</p><div class="items">${its.map(k=>`<button data-k="${k}" aria-label="${N[k][4]}">${icon(k)}<em hidden></em></button>`).join('')}</div><div class="row"><button class="go" id="serve">上菜</button><button id="clr">清空托盘</button></div><p class="tip" id="tip" hidden></p>`,'client');speak(f);
  const dr=()=>pn.querySelectorAll('.items button').forEach(b=>{const e=b.querySelector('em'),n=c[b.dataset.k];e.hidden=!n;e.textContent=n||''});
@@ -73,14 +85,15 @@ async function eat(){const f=Object.keys(S.bag).filter(k=>S.bag[k]>0&&N[k][6]);
  const i=await screen('<p class="fr" lang="fr">J’ai faim ! Je mange…</p><p class="zh">我饿了！我要吃……</p>',...f.map(k=>`<span lang="fr">${qf(k,1)}</span>（${N[k][4]}，剩 ${S.bag[k]}）`),'不吃了');
  if(f[i]){S.bag[f[i]]--;S.energy=Math.min(100,S.energy+N[f[i]][6]);save();hud();toast('Miam ! 体力恢复了')}}
 async function night(){
- const go=await screen('<p class="fr" lang="fr">On va dormir ?</p><p class="zh">睡觉吗？没做完的事明天还能继续。睡前复习 5 个单词更容易记住。</p>','复习后睡觉','直接睡','还不困');if(go==2)return;
- const all=go?[]:shuf(Object.keys(S.words)).sort((a,b)=>S.words[a]-S.words[b]).slice(0,5);let ok=0;
+ const go=await screen('<p class="fr" lang="fr">On va dormir ?</p><p class="zh">睡觉吗？没做完的事明天还能继续。睡前复习更容易记住。'+(S.lv=='B1'?'今晚有 3 道语法日记。':'')+'</p>','复习后睡觉','直接睡','还不困');if(go==2)return;
+ const all=go?[]:shuf(Object.keys(S.words)).sort((a,b)=>S.words[a]-S.words[b]).slice(0,S.lv=='B1'?4:5);let ok=0;
  for(let i=0;i<all.length;i++){const k=all[i],listen=i%2,o=shuf([k,...shuf(Object.keys(W).filter(x=>x!=k)).slice(0,3)]);cur=W[k][0];
   show(`<p class="ctx">睡前复习 ${i+1} / ${all.length}：${listen?'听到的是哪一个？':'这个用法语怎么说？'}</p>${listen?`<div class="row" style="margin-bottom:10px">${spk(W[k][0])}<button class="say" id="txt">看文字</button> <b id="ot" lang="fr" hidden>${W[k][0]}</b></div>`:`<div class="card" style="margin-bottom:10px">${icon(k)}<p class="fr">${W[k][1]}</p></div>`}<div class="opts">${o.map(x=>`<button data-k="${x}">${listen?W[x][1]:`<span lang="fr">${W[x][0]}</span>`}</button>`).join('')}</div><div id="fb"></div>`,null,false);
   if(listen){speak(W[k][0]);$('txt').onclick=()=>$('ot').hidden=false}
   await wait(done=>pn.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const g=b.dataset.k==k;if(g)ok++;S.words[k]=g?Math.min(3,S.words[k]+1):0;pn.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.k==k)x.className='good'});if(!g)b.className='bad';speak(W[k][0]);$('fb').innerHTML=`<p class="tip">${art(k)} ${W[k][1]}。${W[k][4]}</p><button class="go" id="next" style="margin-top:10px">继续</button>`;$('next').onclick=done;$('next').focus();$('next').scrollIntoView({block:'nearest'})}))}
+ if(!go&&S.lv=='B1')await journal();
  const ch=newDay();S.x=250;draw();hud();const ripe=S.plots.filter(p=>p&&p.age>=CROPS[p.k][0]).length;
- const CT={2:'找点事做',3:'头疼的一天',4:'朋友的短信',5:'铁塔下的野餐',6:'出发去远方',7:'请大家吃饭',8:'桃树下的晚餐'};
+ const CT={2:'找点事做',3:'头疼的一天',4:'朋友的短信',5:'铁塔下的野餐',6:'出发去远方',7:'请大家吃饭',8:'桃树下的晚餐',9:'一封市政府来信',10:'收集回忆',11:'居民大会',12:'墙的节日'};
  await screen(`<p class="fr" lang="fr">Bonjour ! Nous sommes ${DAYS[(S.day-1)%7]}.</p><p class="ctx">第 ${S.day} 天。${all.length?`复习答对 ${ok} / ${all.length}。`:''}${ch&&CT[S.ch]?'新的一章：'+CT[S.ch]+'。':''}</p><p class="zh">${ripe?'菜园里有 '+ripe+' 块地可以收了。':''}${S.beasts.some(b=>b.out)?'动物们有东西给你。':''}${S.req?'委托：'+CAST[S.req.who].name+' 想要'+qz(S.req.k,S.req.n)+'。':''}</p>`,'起床')}
 
 // flow
@@ -95,7 +108,7 @@ async function act(h){
   else if('plot' in h)await plot(h.plot);
   else if('tree' in h)pickTree(h.tree);
   else if('beast' in h)await beast(h.beast);
-  else if(h.w=='telephone'&&pend().some(q=>q[0]=='sms')){learnQuiet('telephone');hereNpc='telephone';await Q.sms();complete('sms')}
+  else if(h.w=='telephone'&&pend().some(q=>q[0]=='sms')){learnQuiet('telephone');hereNpc='telephone';await Q.sms();if(S.lv=='B1')await EXTRA.sms();complete('sms')}
   else{const known=h.w in S.words,r=known&&h.act||await word(h.w);
    if(S.ch==1&&SC.home.hot.filter(x=>x.w in S.words).length>=4)complete('notes');
    if(r&&h.act){hereNpc=null;await{eat,sleep:night,map:mapPanel,cook:cookbook,water:async()=>waterAll()}[h.act]()}}
@@ -111,7 +124,7 @@ function hud(){
  $('todo').innerHTML=`<button id="tg" aria-expanded="${!S.mini}">想做的事 ${l.length}</button>`+(S.mini?'':`<ul>${l.join('')||'<li>今天没有安排，随便逛逛。</li>'}</ul>`);$('tg').onclick=()=>{S.mini=!S.mini;save();hud()}}
 
 // stage
-const st=$('stage'),world=$('world'),me=$('me');
+const st=$('stage'),world=$('world'),shell=$('layer');
 const size=h=>{if(h.n)return[90,186];if(h.to)return[h.wd,h.hg];if(h.travel)return[120,190];if(h.info)return[h.wd,h.hg];if('plot' in h)return[104,80];if('tree' in h)return[130,170];if('beast' in h)return[100,95];const s=h.s||1;return h.crate?[104,90]:[A[h.w][0]*s,A[h.w][1]*s]};
 const tag=(x,y,t,bg,fg,w)=>`<g pointer-events="none">${R(x-w/2,y,w,26,bg,5)+T(x,y+19,t,16,fg)}</g>`;
 function farmArt(h){
@@ -122,38 +135,38 @@ function farmArt(h){
  if('tree' in h){const t=S.trees[h.tree];if(!t)return E(0,-4,34,9,'#8a674b')+R(-4,-56,8,52,'#a98262')+R(-22,-60,44,22,'#e6d8bb',3)+T(0,-43,'arbre',16,'#3b3644');return t.age<4?tree(0,0,.24+t.age*.12,'#8fae6a'):t.ripe?A[t.k][2]:tree(0,0,.8,'#6d9a5c')}
  const b=S.beasts[h.beast];if(!b)return E(0,-4,40,10,'#d9c78f')+tuft(-16,-4)+tuft(6,-6)+tuft(20,-3);return A[b.k][2]+(b.out?C(30,-84,17,'#fffaf0')+G(30,-73,.36,A[BEASTS[b.k][0]][2]):'')}
 function draw(stay){
- const s=SC[S.scene],p=phase(),pq=pend().filter(ready);let o=s.bg(p),lab='';
+ const s=SC[S.scene],p=phase(),pq=pend().filter(ready);let bg=s.bg(p),o='',lab='';const parts=[];const texts=(bg.match(/<text[^>]*>[^<]*<\/text>/g)||[]).join('');bg=bg.replace(/<text[^>]*>[^<]*<\/text>/g,'');
  hots().forEach((h,i)=>{const[w,hh]=size(h),k=h.w;let a,name;
   if(h.n){a=G(h.x,h.y,1,npc(h.n));name=CAST[h.n].name}
   else if(h.to){a=G(h.x,h.y,1,h.art||'');name='去 '+h.fr}
   else if(h.travel){a=G(h.x,h.y,1,R(-5,-150,10,150,'#4b4a55')+R(-62,-186,124,52,'#5f86a0',8)+T(0,-153,'La gare',26,'#fff')+R(-44,-124,88,30,'#fbf4e2',4)+T(0,-103,'TGV',20,'#b4534b'));name='火车站'}
-  else if(h.info){a=R(h.x-w/2,h.y-hh,w,hh,'#3f5f8c',5)+R(h.x-w/2+4,h.y-hh+4,w-8,hh-8,'none',3,'stroke="#f6ecd4" stroke-width="1.6"')+T(h.x,h.y-14,h.info[0],18,'#fff');name='路牌 '+h.info[0]}
+  else if(h.info){a=R(h.x-w/2,h.y-hh,w,hh,'#3f5f8c',5)+R(h.x-w/2+4,h.y-hh+4,w-8,hh-8,'none',3,'stroke="#f6ecd4" stroke-width="1.6"');name='路牌 '+h.info[0]}
   else if(!k){a=G(h.x,h.y,1,farmArt(h));name='plot' in h?'菜地 '+(h.plot+1):'tree' in h?'果树 '+(h.tree+1):'动物 '+(h.beast+1)}
   else{a=h.ghost?'':h.crate?crate(h.x,k):G(h.x,h.y,h.s||1,A[k][2]);name=W[k][1]}
   const hit=Math.max(w,56),hv=Math.max(h.h||hh,56),ty=h.crate?h.y-58:h.y-hh;
-  o+=(h.pre||'')+`<g class="hot" data-i="${i}" tabindex="0" role="button" aria-label="${name}"><g class="art">${a}</g><rect class="hit" x="${h.x-hit/2}" y="${h.y-(h.h||hh)/2-hv/2}" width="${hit}" height="${hv}" fill="transparent"/></g>`;
+   if(h.pre)parts.push(h.pre);if(a)parts.push(a);if(h.info)lab+=T(h.x,h.y-14,h.info[0],18,'#fff','pointer-events="none"');o+=`<g class="hot" data-i="${i}" tabindex="0" role="button" aria-label="${name}"><rect class="hit" x="${h.x-hit/2}" y="${h.y-(h.h||hh)/2-hv/2}" width="${hit}" height="${hv}" fill="transparent"/></g>`;
   if(k&&k in S.words)lab+=tag(h.x,ty-30,W[k][0],'#f3dc95',W[k][3]=='m'?'#2f5a9c':'#a8323f',W[k][0].length*8+20);
-  else if(k)lab+=`<g pointer-events="none">${C(h.x,ty-14,8,'#fffaf0')+`<circle cx="${h.x}" cy="${ty-14}" r="4" fill="#b4534b"/>`}</g>`;
+  else if(k)lab+=`<g class="dot" data-x="${h.x}" data-y="${ty-14}" pointer-events="none">${C(h.x,ty-14,8,'#fffaf0')+`<circle cx="${h.x}" cy="${ty-14}" r="4" fill="#b4534b"/>`}</g>`;
   if(h.to&&!['Marché','Métro'].includes(h.fr))lab+=tag(h.x,h.y-hh+(h.wd<90?-30:14),h.fr,'#3f5f8c','#fff',h.fr.length*8.6+22);
   if('beast' in h&&S.beasts[h.beast])lab+=tag(h.x,h.y+4,S.beasts[h.beast].name,'#fbf4e2','#3b3644',S.beasts[h.beast].name.length*8.6+20);
   const R0=S.req,want=pq.some(q=>q[2]&&(q[2]==h.n||q[2]==h.w)||q[0]=='cook1'&&k=='cuisiniere'||q[0]=='trip1'&&k=='train')||h.n&&R0&&R0.who==h.n&&(S.bag[R0.k]||0)>=R0.n;
   if(want)lab+=`<g pointer-events="none">${blob(h.x,h.y-hh-(k?56:34),17,17,7,'#e9c46a')+T(h.x,h.y-hh-(k?49:27),'!',22,'#3b3644')}</g>`});
- world.innerHTML=o+lab+((p==3||p==2)&&!['home','boul','cafe','pharm','metro'].includes(S.scene)?`<rect x="-900" y="-900" width="${s.w+1800}" height="2600" fill="${p==3?'#1d2750':'#d9704a'}" opacity="${p==3?.3:.09}" pointer-events="none"/>`:'');
- me.innerHTML=`<g id="spr">${person(LOOKS[S.look])}</g>`;if(!stay)camX=null;place()}
+ world.innerHTML=((p==3||p==2)&&!['home','boul','cafe','pharm','metro'].includes(S.scene)?`<rect x="-900" y="-900" width="${s.w+1800}" height="2600" fill="${p==3?'#1d2750':'#d9704a'}" opacity="${p==3?.3:.09}" pointer-events="none"/>`:'')+`<g pointer-events="none">${texts}</g>`+o+lab;
+ const nw=shown!=S.scene;if(!stay)camX=null;place();renderLayer(bg,parts,nw)}
 let face=1,VW=1000,VH=600;
 function fit(){const r=st.getBoundingClientRect(),a=r.width/Math.max(1,r.height);VW=Math.max(480,600*a);VH=VW/a;if(VW>1240){VW=1240;VH=VW/a}}
 function place(dt=0){
- const s=SC[S.scene],y=S.scene=='parc'?566:548;me.setAttribute('transform',`translate(${S.x} ${y}) scale(${face*1.18} 1.18)`);
+ const s=SC[S.scene],y=S.scene=='parc'?566:548;for(const d of world.querySelectorAll('.dot'))d.style.opacity=Math.abs(d.dataset.x-S.x)<52&&d.dataset.y>y-175?0:1;const mb=$('me');if(mb){const f=moving?1+(performance.now()/140|0)%2:0;mb.style.transform=`translate(${S.x}px,${y-(f==1?3:0)}px) scaleX(${face})`;for(let i=0;i<3;i++)mb.children[i].style.visibility=i==f?'visible':'hidden'}
  const ty=!playing?0:busy&&!pn.hidden?Math.min(290,pn.offsetHeight/st.clientHeight*VH*.72):0;shift+= (ty-shift)*(dt?Math.min(1,dt*9):1);
  const f=playing?S.x:Math.min(S.x,520);let cx=s.w<=VW?(s.w-VW)/2:Math.max(0,Math.min(s.w-VW,f-VW/2));
  camX=camX==null||!dt?cx:camX+(cx-camX)*Math.min(1,dt*7);
- st.setAttribute('viewBox',`${camX.toFixed(1)} ${((600-VH)*(VH>600?.55:.85)+shift).toFixed(1)} ${VW.toFixed(1)} ${VH.toFixed(1)}`)}
+ const cy=(600-VH)*(VH>600?.55:.85)+shift,k=st.clientWidth/VW;st.setAttribute('viewBox',`${camX.toFixed(1)} ${cy.toFixed(1)} ${VW.toFixed(1)} ${VH.toFixed(1)}`);shell.style.transform=`scale(${k.toFixed(4)}) translate(${(-camX).toFixed(1)}px,${(-cy).toFixed(1)}px)`}
 const keys={};
 function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;
  if(playing&&!busy&&$('book').hidden){let d=0;if(keys.ArrowLeft||keys.a)d=-1;if(keys.ArrowRight||keys.d)d=1;if(d){target=null;after=null}else if(target!=null){d=Math.sign(target-S.x);if(Math.abs(target-S.x)<=360*dt){S.x=target;target=null;d=0;const f=after;after=null;if(f){save();f()}}}
   if(d){S.x=Math.max(40,Math.min(SC[S.scene].w-40,S.x+d*360*dt));face=d}
-  if(!!d!=moving){moving=!!d;$('spr')?.classList.toggle('walk',moving)}}
- else if(moving){moving=false;$('spr')?.classList.remove('walk')}
+  moving=!!d}
+ else moving=false
  place(dt);requestAnimationFrame(tick)}
 const goto=h=>{const nx=h.n&&!h.stand?h.x+(S.x<h.x?-96:96):h.stand?h.stand-70:h.x;after=()=>{if(h.n)face=h.x>S.x?1:-1;act(h)};target=Math.max(40,Math.min(SC[S.scene].w-40,nx))};
 st.addEventListener('click',e=>{if(!playing||busy)return;const g=e.target.closest('.hot');if(g)return goto(hots()[g.dataset.i]);const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(st.getScreenCTM().inverse());after=null;target=Math.max(40,Math.min(SC[S.scene].w-40,p.x))});
@@ -174,13 +187,15 @@ $('bZh').onclick=()=>{S.zh=!S.zh;save();hud();toast(S.zh?'对话显示中文':'�
 
 // title
 function looks(){$('looks').innerHTML=LOOKS.map((l,i)=>`<button data-l="${i}" aria-pressed="${S.look==i}" aria-label="角色 ${i+1}"><svg viewBox="-50 -160 100 112">${person(l)}</svg></button>`).join('');$('looks').onclick=e=>{const b=e.target.closest('button');if(b){S.look=+b.dataset.l;looks();draw()}}}
-function begin(){$('title').hidden=true;$('hud').hidden=$('todo').hidden=false;playing=true;S.on=1;save();draw();hud()}
+const setArt=a=>{S.art=a;save();opts();draw(1)};
+function setLv(l){S.lv=l;S.zh=l!='B1';save();opts();if(playing)hud()}
+function opts(){document.body.classList.toggle('px',S.art=='pixel');$('style').innerHTML=[['crayon','蜡笔'],['pixel','像素']].map(o=>`<button data-a="${o[0]}" aria-pressed="${S.art==o[0]}">${o[1]}</button>`).join('');$('level').innerHTML=[['A2','A2 轻松'],['B1','B1 进阶']].map(o=>`<button data-l="${o[0]}" aria-pressed="${(S.lv||'B1')==o[0]}">${o[1]}</button>`).join('');$('style').onclick=e=>{const b=e.target.closest('button');if(b)setArt(b.dataset.a)};$('level').onclick=e=>{const b=e.target.closest('button');if(b)setLv(b.dataset.l)};$('bArt').textContent=S.art=='pixel'?'像素':'蜡笔'}
+$('bArt').onclick=()=>{if(busy)return;setArt(S.art=='pixel'?'crayon':'pixel');toast(S.art=='pixel'?'像素风':'蜡笔风')};
+function begin(){if(!S.lv)setLv('B1');$('title').hidden=true;$('hud').hidden=$('todo').hidden=false;playing=true;S.on=1;save();draw();hud()}
 $('start').onclick=()=>{if(!S.on){S.scene='home';S.x=640}begin();speak('Bonjour !')};
-$('reset').onclick=()=>{if($('sure').hidden)return $('sure').hidden=false;const l=S.look;S=fresh();S.look=l;begin()};
-new ResizeObserver(()=>{fit();place()}).observe(st);
+$('reset').onclick=()=>{if($('sure').hidden)return $('sure').hidden=false;const l=S.look,a=S.art,v=S.lv;S=fresh();S.look=l;S.art=a;if(v)setLv(v);begin()};
+let rz,oh=0;new ResizeObserver(()=>{fit();place();if(Math.abs(VH-oh)>6||S.scene!=shown){oh=VH;clearTimeout(rz);rz=setTimeout(()=>draw(1),120)}}).observe(st);
 function boot(d){let old=d?.S;if(!old)try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(old)S=migrate(old);if(!SC[S.scene])S.scene='home';looks();fit();
+ if(old)S=migrate(old);if(!SC[S.scene])S.scene='home';looks();fit();oh=VH;opts();
  if(S.on){$('start').textContent=`继续第 ${S.day} 天`;$('reset').hidden=false;draw()}else{S.scene='rue';S.x=430;S.t=10;draw();S.t=0;}
  if(d?.playing)begin();requestAnimationFrame(tick)}
-window.claude?.hot?.snapshot?.(()=>({S,playing}));
-if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});

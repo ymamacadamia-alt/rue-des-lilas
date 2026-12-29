@@ -9,7 +9,11 @@ const PLAN={
 5:[['bakery2','去面包店准备野餐','karim'],['market2','去市场准备野餐','nadia'],['picnic','去埃菲尔铁塔（点地图），跟 Léa 野餐','lea2',['bakery2','market2']]],
 6:[['trip1','买火车票，去一座别的城市（点地图）'],['learn1','跟当地人学一道家乡菜'],['animal1','在花园里养一只动物','gaspard0']],
 7:[['party1','决定办一场晚餐，跟 Mme Moreau 商量','moreau'],['dish2','晚餐前准备好 2 道菜（放在包里）']],
-8:[['party2','晚餐开始！去找 Mme Moreau','moreau']]};
+8:[['party2','晚餐开始！去找 Mme Moreau','moreau']],
+9:[['lettre','Gaspard 收到一封市政府的信，去看看','gaspard'],['avis','问问 Mme Moreau 的看法','moreau',['lettre']]],
+10:[['mem1','听 Karim 讲桃子墙的往事','karim'],['mem2','听 Nadia 讲她奶奶的故事','nadia'],['mem3','请猫头鹰医生帮忙查资料','pharma']],
+11:[['reunion','参加居民大会，说服市政府','agent']],
+12:[['fete','在花园庆祝，看看结果','gaspard']]};
 const planFor=()=>PLAN[S.ch]||[];
 const rnd=n=>Math.random()*n|0,shuf=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
 const NOHI='在法国进店先说 Bonjour。不打招呼直接开口，会显得很不礼貌。';

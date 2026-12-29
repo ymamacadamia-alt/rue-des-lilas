@@ -6,5 +6,7 @@
 
 - `story.js` 剧情和对话，`words.js` 单词表，`scenes.js` 场景，`art.js` 插画，`game.js` 游戏逻辑
 - `life.js` 商店、花园、动物、烹饪、地图
+- `b1.js` B1 难度的听力、语法填空和第 9 到 12 章剧情
+- `render.js` 把场景画成蜡笔或像素风
 - `sw.js` 负责离线缓存
 - 字体 Jost 和 Patrick Hand 的许可证见 `jost-LICENSE.txt`、`hand-LICENSE.txt`

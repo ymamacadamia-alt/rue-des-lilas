@@ -53,10 +53,10 @@ async function gift(who){
  const k=await wait(ok=>{show(`<p class="ctx">送什么？</p><div class="items shop">${ks.map(k=>cell(k,'有 '+S.bag[k])).join('')}</div><button id="no">算了</button>`,who,false);$('no').onclick=()=>ok(0);pn.querySelectorAll('.shop button').forEach(b=>b.onclick=()=>ok(b.dataset.k))});if(!k)return;
  S.bag[k]--;const w=who=='lea2'?'lea':who,love=(LIKES[w]||[]).includes(k),tu=!['moreau','pharma','agent'].includes(who),fr=tu?"C'est pour toi !":"C'est pour vous !";phrase(fr,'这是送给你（您）的！');await say('me',fr+' '+qf(k,1)[0].toUpperCase()+qf(k,1).slice(1)+'.','这是送给'+(tu?'你':'您')+'的！'+qz(k,1)+'。');
  gain(who,love?3:1);await say(who,love?'Oh ! J’adore ça, merci beaucoup !':'Merci, c’est gentil !',love?'哦！我最喜欢这个了，太感谢了！':'谢谢，真客气！')}
-async function talk(who){const l=TALK[who];if(!l)return;const i=(S.talk[who]||0)%l.length,[fr,zh,o]=l[i];S.talk[who]=i+1;const first=S.last[who]!=S.day;S.last[who]=S.day;await say(who,fr,zh);await choose(who,'随便选，怎么答都行。',o.map(x=>first?x:[...x.slice(0,4),0]))}
+async function talk(who){if(S.lv=='B1'&&B1[who]&&(S.b1[who]||0)<B1[who].length)return episode(who);const l=TALK[who];if(!l)return;const i=(S.talk[who]||0)%l.length,[fr,zh,o]=l[i];S.talk[who]=i+1;const first=S.last[who]!=S.day;S.last[who]=S.day;await say(who,fr,zh);await choose(who,'随便选，怎么答都行。',o.map(x=>first?x:[...x.slice(0,4),0]))}
 async function menu(n){
  const q=pend().find(q=>q[2]==n&&ready(q)),o=[],add=(t,f,c)=>o.push([t,f,c]),r=S.req;
- if(q)add('★ '+q[1],async()=>{await Q[q[0]]();complete(q[0])},1);
+ if(q)add('★ '+q[1],async()=>{await Q[q[0]]();if(S.lv=='B1'&&EXTRA[q[0]])await EXTRA[q[0]]();complete(q[0])},1);
  if(r&&r.who==n&&(S.bag[r.k]||0)>=r.n)add(`★ 交付委托：${qz(r.k,r.n)}`,async()=>{S.bag[r.k]-=r.n;const m=Math.round(N[r.k][5]*r.n*1.5/10)*10+200;S.money+=m;S.req=null;save();await say('me','Voilà '+qf(r.k,r.n)+' pour vous.','这是给您的'+qz(r.k,r.n)+'。');gain(n,3);await say(n,'Merci mille fois ! Voilà '+priceFr(m)+'.','太感谢了！这是 '+euro(m)+'。')},1);
  if(STOCK[n])add('买东西 · Acheter',()=>shop(n));
  if(n=='nadia')add('卖收成 · Vendre',()=>sell(n));
