@@ -44,12 +44,12 @@ async function shop(who,more){
  S.buys++;await pay(who,r);ks.forEach(([k,n])=>{S.bag[k]=(S.bag[k]||0)+n;learnQuiet(k)});gain(who,1);
  await say(who,'Merci, bonne journée !','谢谢，祝您愉快！');return 1}
 async function sell(who){
- const dish=who=='lea',val=k=>Math.round(N[k][5]*(RECIPES[k]?(S.path=='chef'?1.3:1):.6)/10)*10;let made=0;
- await wait(ok=>{const dr=()=>{const ks=Object.keys(S.bag).filter(k=>S.bag[k]>0&&!!RECIPES[k]==dish&&N[k]);show(`<p class="ctx">${dish?'Léa 收你做的菜，放进今日菜单。':'Nadia 收你种的东西。'}点一下卖一份。${made?'已赚 '+euro(made):''}</p>${ks.length?`<div class="items shop">${ks.map(k=>cell(k,'+'+euro(val(k)),S.bag[k])).join('')}</div>`:`<p class="zh">${dish?'你还没有做好的菜。去家里的炉灶做一道吧。':'包里没有能卖的东西。'}</p>`}<div class="row sticky"><button class="go" id="no">好了</button></div>`,who,false);$('no').onclick=ok;
+ const dish=who=='lea',val=k=>Math.round(N[k][5]*(RECIPES[k]?(S.path=='chef'?1.3:1)*(1+.1*level('cuisine')):.6*(1+.1*level('nature')))/10)*10;let made=0;
+ await wait(ok=>{const dr=()=>{const ks=Object.keys(S.bag).filter(k=>S.bag[k]>0&&!!RECIPES[k]==dish&&N[k]&&k!='bague');show(`<p class="ctx">${dish?'Léa 收你做的菜，放进今日菜单。':'Nadia 收你种的东西。'}点一下卖一份。${made?'已赚 '+euro(made):''}</p>${ks.length?`<div class="items shop">${ks.map(k=>cell(k,'+'+euro(val(k)),S.bag[k])).join('')}</div>`:`<p class="zh">${dish?'你还没有做好的菜。去家里的炉灶做一道吧。':'包里没有能卖的东西。'}</p>`}<div class="row sticky"><button class="go" id="no">好了</button></div>`,who,false);$('no').onclick=ok;
   pn.querySelectorAll('.shop button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.bag[k]--;S.money+=val(k);made+=val(k);speak('Je vends '+qf(k,1)+'.');save();hud();dr()})};dr()});
  if(made){phrase('Je vends des légumes du jardin.','我卖花园里种的蔬菜。');await say(who,'Merci ! C’est du beau travail.','谢谢！做得真好。')}}
 async function gift(who){
- const ks=Object.keys(S.bag).filter(k=>S.bag[k]>0&&N[k]);if(!ks.length)return screen('<p class="ctx">包里没有东西可以送。</p>','好');
+ const ks=Object.keys(S.bag).filter(k=>S.bag[k]>0&&N[k]&&k!='bague');if(!ks.length)return screen('<p class="ctx">包里没有东西可以送。</p>','好');
  const k=await wait(ok=>{show(`<p class="ctx">送什么？</p><div class="items shop">${ks.map(k=>cell(k,'有 '+S.bag[k])).join('')}</div><button id="no">算了</button>`,who,false);$('no').onclick=()=>ok(0);pn.querySelectorAll('.shop button').forEach(b=>b.onclick=()=>ok(b.dataset.k))});if(!k)return;
  S.bag[k]--;const w=who=='lea2'?'lea':who,love=(LIKES[w]||[]).includes(k),tu=!['moreau','pharma','agent'].includes(who),fr=tu?"C'est pour toi !":"C'est pour vous !";phrase(fr,'这是送给你（您）的！');await say('me',fr+' '+qf(k,1)[0].toUpperCase()+qf(k,1).slice(1)+'.','这是送给'+(tu?'你':'您')+'的！'+qz(k,1)+'。');
  gain(who,love?3:1);await say(who,love?'Oh ! J’adore ça, merci beaucoup !':'Merci, c’est gentil !',love?'哦！我最喜欢这个了，太感谢了！':'谢谢，真客气！')}
@@ -63,8 +63,9 @@ async function menu(n){
  if(n=='lea'){add('打工招待客人 · Travailler',async()=>{if(S.energy<30)return say('lea','Tu n’as pas l’air en forme. Mange quelque chose !','你看起来没精神。去吃点东西！');await Q.shift()});add('卖我做的菜 · Vendre un plat',()=>sell(n));add('点餐，马上吃 · Commander',()=>eatOut())}
  if(n=='gaspard'){add('买种子 · Des graines',()=>seeds());add('买果树 · Un arbre',()=>treeShop());add('领养动物 · Un animal',()=>beastShop())}
  const city=Object.keys(CITIES).find(c=>CITIES[c][6]==n);if(city){const k=Object.keys(RECIPES).find(k=>RECIPES[k].city==city);if(!S.rec.includes(k))add('★ 学一道家乡菜：'+N[k][4],()=>lesson(n,k),1)}
- if(TALK[n])add('聊聊天 · Discuter',()=>talk(n));add('送礼物 · Offrir',()=>gift(n));
- for(;;){const h=S.hearts[n=='lea2'?'lea':n]||0;show(`<p class="fr" lang="fr">${HI[n]||'Bonjour !'}</p><p class="zh">好感 ${h} / 10 <span class="hearts"><i style="width:${h*10}%"></i></span></p><div class="opts two">${o.map((x,i)=>`<button data-i="${i}" class="${x[2]?'star':''}">${x[0]}</button>`).join('')}</div>`,n);speak(HI[n]||'Bonjour !');
+ loveMenu(n,add);
+ if(TALK[n])add('聊聊天 · Discuter',()=>talk(n));if(n!='enfant')add('送礼物 · Offrir',()=>gift(n));
+ for(;;){const h=S.hearts[n=='lea2'?'lea':n]||0;show(`<p class="fr" lang="fr">${HI[n]||'Bonjour !'}</p>${n=='enfant'?`<p class="zh">${kid().age} 岁。今天做点什么？</p>`:`<p class="zh">好感 ${h} / 10 <span class="hearts"><i style="width:${h*10}%"></i></span></p>`}<div class="opts two">${o.map((x,i)=>`<button data-i="${i}" class="${x[2]?'star':''}">${x[0]}</button>`).join('')}</div>`,n);speak(HI[n]||'Bonjour !');
   const i=await wait(ok=>pn.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>ok(+b.dataset.i)));S.t++;await o[i][1]();save();if(o[i][2])return}}
 const HI={moreau:'Bonjour, mon petit !',karim:'Salut ! Ça sent bon, hein ?',lea:'Coucou, toi !',lea2:'Regarde ce ciel !',nadia:'Approchez, approchez !',pharma:'Bonjour, comment allez-vous ?',agent:'Attention à la marche !',gaspard:'Alors, ça pousse ?',odile:'Bienvenue à Strasbourg !',leon:'Bienvenue à Lyon !',mina:'Bienvenue à Nice !',margaux:'Bienvenue à Bordeaux !'};
 async function eatOut(){const ks=['cafe','the','jus','croissant','gateau'];const i=await screen(`<p class="fr" lang="fr">Qu’est-ce que tu prends ?</p><p class="zh">你要点什么？马上吃，恢复体力。</p>`,...ks.map(k=>`<span lang="fr">${N[k][1]}</span> ${euro(N[k][5])}`),'不要了');const k=ks[i];if(!k)return;if(S.money<N[k][5])return toast('钱不够。');const fr='Je prends '+qf(k,1)+", s'il te plaît.";await say('me',fr,'我要'+qz(k,1)+'，谢谢。');phrase(fr,'我要'+qz(k,1)+'，谢谢。');await pay('lea',N[k][5]);learnQuiet(k);S.energy=Math.min(100,S.energy+N[k][6]+10);save();hud()}
@@ -78,11 +79,11 @@ async function beastShop(){const i=S.beasts.length;if(i>=6)return screen('<p cla
  const n=await choose('gaspard','给'+zhW(k)+'起个名字吧。',BEASTS[k][2].map(x=>[(W[k][3]=='m'?'Il':'Elle')+" s'appelle "+x+'.',(W[k][3]=='m'?'他':'她')+'叫 '+x+'。',x+', quel joli nom !','好好听的名字！',0]));S.beasts.push({k,name:BEASTS[k][2][n],love:1,fed:0,out:0});save();complete('animal1')}
 async function plot(i){const p=S.plots[i];
  if(!p){const ks=Object.keys(S.seeds).filter(k=>S.seeds[k]>0);if(!ks.length)return toast('没有种子了。找 Gaspard 买一些。');const k=await pickList('这块地种什么？',ks.map(k=>[k,CROPS[k][0]+' 天熟',S.seeds[k]]));if(!k||tired(3))return;S.seeds[k]--;S.plots[i]={k,age:0,wet:false};learnQuiet(k);return act2(`Je plante des ${pl[k]}.`,'我种下'+zhW(k)+'。')}
- if(p.age>=CROPS[p.k][0]){const n=CROPS[p.k][2];S.bag[p.k]=(S.bag[p.k]||0)+n;S.plots[i]=null;return act2(`Je récolte des ${pl[p.k]} !`,`收获了 ${n} 份${zhW(p.k)}！`)}
+ if(p.age>=CROPS[p.k][0]){const n=CROPS[p.k][2];S.bag[p.k]=(S.bag[p.k]||0)+n;S.plots[i]=null;bump('nature',1);return act2(`Je récolte des ${pl[p.k]} !`,`收获了 ${n} 份${zhW(p.k)}！`)}
  if(p.wet)return toast(`已经浇过水了。还要 ${CROPS[p.k][0]-p.age} 天。`);if(S.path!='jardin'&&tired(1))return;p.wet=true;act2(`J'arrose les ${pl[p.k]}.`,'我给'+zhW(p.k)+'浇水。')}
 function act2(fr,zh){speak(fr);phrase(fr,zh);toast(fr+(S.zh?'　'+zh:''));save()}
 function waterAll(){const t=S.plots.filter(p=>p&&!p.wet&&p.age<CROPS[p.k][0]);if(!t.length)return toast('没有需要浇水的菜。');if(S.path!='jardin'&&tired(Math.min(t.length,4)))return;t.forEach(p=>p.wet=true);act2("J'arrose tout le potager.",'我给整个菜园浇水。')}
-function pickTree(i){const t=S.trees[i];if(!t)return toast('空的树位。找 Gaspard 买一棵果树。');if(t.age<4)return toast(`${W[t.k][0]} 还小，再等 ${4-t.age} 天。`);if(!t.ripe)return toast('果子还没熟，明天再来看看。');const f=TREES[t.k][0];S.bag[f]=(S.bag[f]||0)+3;t.ripe=false;t.wait=2;learnQuiet(f);const n={peche:'pêches',pomme:'pommes',cerise:'cerises',poire:'poires'}[f];act2(`Je cueille des ${n}.`,'我摘了 3 份'+N[f][4]+'。')}
+function pickTree(i){const t=S.trees[i];if(!t)return toast('空的树位。找 Gaspard 买一棵果树。');if(t.age<4)return toast(`${W[t.k][0]} 还小，再等 ${4-t.age} 天。`);if(!t.ripe)return toast('果子还没熟，明天再来看看。');const f=TREES[t.k][0];S.bag[f]=(S.bag[f]||0)+3;t.ripe=false;t.wait=2;bump('nature',1);learnQuiet(f);const n={peche:'pêches',pomme:'pommes',cerise:'cerises',poire:'poires'}[f];act2(`Je cueille des ${n}.`,'我摘了 3 份'+N[f][4]+'。')}
 async function beast(i){const b=S.beasts[i];if(!b)return toast('这里可以养动物。找 Gaspard 领养。');
  if(b.out){const f=BEASTS[b.k][0];S.bag[f]=(S.bag[f]||0)+1;b.out=0;learnQuiet(f);return act2(`Merci, ${b.name} ! ${qf(f,1)[0].toUpperCase()+qf(f,1).slice(1)} !`,'得到'+qz(f,1)+'。')}
  const il=W[b.k][3]=='m'?'Il':'Elle';if(b.fed)return act2(`${b.name} est ${il=='Il'?'content':'contente'}.`,b.name+' 很开心。亲密度 '+b.love+'。');b.fed=1;b.love=Math.min(10,b.love+1);S.energy=Math.min(100,S.energy+2);act2(`Je donne à manger à ${b.name}.`,'我喂了 '+b.name+'。')}
@@ -96,7 +97,7 @@ async function cook(k,free){const r=RECIPES[k];if(!free)Object.entries(r.need).f
   await wait(ok=>{const dr=t=>{show(`<p class="ctx">${N[k][4]}，第 ${i+1} 步，共 ${r.steps.length} 步。听懂了再动手：先选动作${ob?'，再选食材':''}。</p><p class="fr" lang="fr">${fr}</p><div class="row">${spk(fr)}</div><div class="verbs">${vs.map(x=>`<button data-v="${x}" aria-pressed="${x==sv}">${V[x]}</button>`).join('')}</div>${ob?`<div class="items">${ings.map(x=>`<button data-o="${x}" aria-pressed="${x==so}" aria-label="${N[x][4]}">${icon(x)}</button>`).join('')}</div>`:''}${t?`<p class="tip">${t}</p>`:''}`,null,false);cur=[v,obs[0]];
    const go=()=>{if(!sv||ob&&!so)return dr();if(sv==v&&(!ob||obs.includes(so))){phrase(fr,zh);obs.forEach(learnQuiet);return ok()}miss++;const bad=sv!=v?'动作不对。':'食材不对。';sv=so=null;dr(bad+'这句的意思是：'+zh)};
    pn.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{sv=b.dataset.v;go()});pn.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{so=b.dataset.o;go()})};dr();speak(fr)})}
- const n=miss?1:2;S.bag[k]=(S.bag[k]||0)+n;S.cooked[k]=(S.cooked[k]||0)+1;S.t++;save();
+ const n=miss?1:2;S.bag[k]=(S.bag[k]||0)+n;S.cooked[k]=(S.cooked[k]||0)+1;S.t++;bump('cuisine',2);save();
  await screen(`<div class="card">${icon(k)}<div><p class="fr" lang="fr">${qf(k,1)}</p><p class="ctx">${N[k][4]}做好了！</p><p class="zh">${miss?'错了 '+miss+' 次，得到 1 份。一次全对能做出 2 份。':'一次全对，得到 2 份！'}可以吃，可以送人，也可以卖给 Léa。</p></div></div>`,'Bon appétit !');complete('cook1');dishes()}
 const dishes=()=>{if(Object.keys(RECIPES).reduce((t,k)=>t+(S.bag[k]||0),0)>=2)complete('dish2')};
 const learnPlate=()=>{};
@@ -106,7 +107,7 @@ const OUT=[[2.4,51.05],[1.6,50.8],[1.4,50.06],[.1,49.5],[-1.2,49.4],[-1.26,49.7]
 const xy=(o,a)=>[40+(o+4.8)*36,30+(51.2-a)*54];
 const cityOf=s=>CITIES[s]?s:'paris';
 async function mapPanel(){
- const at=cityOf(S.scene),places=[['home','Chez moi','家'],['rue','Rue des Lilas','丁香街'],['boul','Boulangerie','面包店'],['cafe','Café','咖啡馆'],['marche','Marché','市场'],['pharm','Pharmacie','药店'],['jardin','Mon jardin','我的花园（蒙特勒伊）'],['metro','Métro','地铁站'],['parc','Tour Eiffel','埃菲尔铁塔']];
+ const at=cityOf(S.scene),places=[['home','Chez moi','家'],['rue','Rue des Lilas','丁香街'],['boul','Boulangerie','面包店'],['cafe','Café','咖啡馆'],['marche','Marché','市场'],['pharm','Pharmacie','药店'],['jardin','Mon jardin','我的花园（蒙特勒伊）'],['metro','Métro','地铁站'],['parc','Tour Eiffel','埃菲尔铁塔'],['butte','Montmartre','蒙马特画家广场'],['orsay','Musée d’Orsay','奥赛美术馆'],['quai','Bords de Seine','塞纳河旧书摊']];
  const d='M'+OUT.map(p=>xy(...p).map(v=>v.toFixed(0)).join(' ')).join('L')+'Z';
  const r=await wait(ok=>{show(`<div class="maps"><svg viewBox="0 0 520 520" class="fmap" role="group" aria-label="法国地图"><rect width="520" height="520" rx="18" fill="#a9c6cf"/>${P(d,'#e6dcb8')}${P('M494 452q12-30 10 30-14 22-10-30Z','#e6dcb8')}${Object.keys(CITIES).slice(1).map(c=>{const a=xy(CITIES.paris[1],CITIES.paris[2]),b=xy(CITIES[c][1],CITIES[c][2]);return`<path d="M${a}L${b}" stroke="#b4534b" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>`}).join('')}${Object.entries(CITIES).map(([c,v])=>{const[x,y]=xy(v[1],v[2]),l=c=='strasbourg'||c=='nice';return`<g class="cty" data-c="${c}" tabindex="0" role="button" aria-label="${v[0]}"><circle cx="${x}" cy="${y}" r="34" fill="transparent"/>${C(x,y,c==at?13:9,c==at?'#b4534b':'#fff6e0')}${T(l?x-6:x+4,y-18,v[0],23,'#3b3644',l?'style="text-anchor:end"':'')}</g>`}).join('')}</svg><div><p class="ctx">${at=='paris'?'巴黎市内（免费，你有月票）':'你在 '+CITIES[at][0]+'。回巴黎免费，车票是往返的。'}</p><div class="opts two">${places.map(p=>`<button data-p="${p[0]}" ${p[0]==S.scene?'disabled':''}><b lang="fr">${p[1]}</b><br><small>${p[2]}</small></button>`).join('')}</div></div></div><p class="zh">点城市坐火车去。位置按真实经纬度标出，轮廓是简化的手绘。</p>`,null);
   pn.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>ok(['p',b.dataset.p]));pn.querySelectorAll('.cty').forEach(b=>{b.onclick=()=>ok(['c',b.dataset.c]);b.onkeydown=e=>{if(e.key=='Enter')ok(['c',b.dataset.c])}})});
@@ -122,6 +123,7 @@ function newDay(){
  S.plots.forEach(p=>{if(p){if(p.wet)p.age++;p.wet=false}});
  S.trees.forEach(t=>{if(!t)return;t.age++;if(t.age>=4&&!t.ripe){if(!t.wait||--t.wait<=0)t.ripe=true}});
  S.beasts.forEach(b=>{if(b.fed&&BEASTS[b.k][0])b.out=1;b.fed=0});
+ const ki=kid();if(ki&&!grown(ki))ki.age++;syncKid();
  let ch=false;if(PLAN[S.ch]&&!pend().length){S.ch++;S.done=[];ch=true}
  if(!S.req){const who=shuf(['moreau','karim','lea','nadia','pharma','agent','gaspard'])[0],pool=['tomate','pomme','carotte','oeuf','fleur','fraise','croissant','fromage',...Object.keys(S.cooked)],k=shuf(pool.filter(k=>!(STOCK[who]||[]).includes(k)))[0];S.req={who,k,n:RECIPES[k]||k=='fleur'?1:1+rnd(3)}}
  save();if(S.ch==7)dishes();return ch}

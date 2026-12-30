@@ -15,18 +15,19 @@
 <header id="hud" hidden>
   <div id="plaque"><b id="place"></b><span id="when"></span></div>
   <div id="stats"><span id="money"></span><span id="energy" title="体力"><i></i></span></div>
-  <nav><button id="bMap">地图</button><button id="bBag">背包</button><button id="bArt" aria-label="切换画风">蜡笔</button><button id="bZh" aria-pressed="true">中文</button><button id="bBook">单词本 <b id="cnt">0</b></button></nav>
+  <nav><button id="bMap">地图</button><button id="bBag">背包</button><button id="bVie">生活</button><button id="bZh" aria-pressed="true">中文</button><button id="bBook">单词本 <b id="cnt">0</b></button><button id="bAsk">问题本 <b id="acnt">0</b></button></nav>
 </header>
 <section id="todo" hidden></section>
 <p id="toast" role="status"></p>
 <section id="panel" aria-live="polite" hidden></section>
 <section id="book" role="dialog" aria-label="单词本" hidden></section>
+<section id="sheet" hidden></section>
 <section id="title">
   <div>
     <h1>丁香街 <span lang="fr">Rue des Lilas</span></h1>
-    <p>你是一位小仙子，刚搬进巴黎 19 区的丁香街。种菜、养动物、做法餐、坐火车去看法国，和森林邻居们用法语过日子。</p>
+    <p>你是一位刚成年不久、开始独立生活的仙子，搬进了巴黎 19 区的丁香街。种菜、下厨、画画、看展、旅行，也许还会遇到想共度一生的人。</p>
     <div id="looks" role="group" aria-label="选择角色"></div>
-    <div class="set"><span>法语难度</span><div id="level" class="seg" role="group" aria-label="法语难度"></div><span>画风</span><div id="style" class="seg" role="group" aria-label="画风"></div></div>
+    <div class="set"><span>法语难度</span><div id="level" class="seg" role="group" aria-label="法语难度"></div><span>法语里称呼我</span><div id="genre" class="seg" role="group" aria-label="法语里称呼我"></div></div>
     <div class="row"><button id="start" class="go">开始生活</button><button id="reset" hidden>重新开始</button></div>
     <small id="sure" hidden>会清空进度和单词本。再点一次“重新开始”确认。</small>
   </div>
@@ -39,7 +40,11 @@
 <script src="story.js"></script>
 <script src="life.js"></script>
 <script src="b1.js"></script>
+<script src="musee.js"></script>
+<script src="vie.js"></script>
+<script src="gloss.js"></script>
 <script src="game.js"></script>
+<script src="notes.js"></script>
 <script src="render.js"></script>
 <script>boot({})</script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>

@@ -9,7 +9,7 @@ function hardOrder(ks){
 // Grammar journal: [sentence, answer(s), Chinese, rule]
 const GR=[
 ["Il faut que je ___ (faire) les courses avant midi.",'fasse','我得在中午前去买菜。','il faut que 后面用虚拟式：que je fasse。'],
-["Je suis content que tu ___ (être) là.",'sois','你在这儿我很高兴。','表达情感的 être content que 后面用虚拟式：que tu sois。'],
+["Je suis content·e que tu ___ (être) là.",'sois','你在这儿我很高兴。','表达情感的 être content que 后面用虚拟式：que tu sois。'],
 ["Je voudrais que tu ___ (venir) avec moi au marché.",'viennes','我希望你跟我一起去市场。','vouloir que 后面用虚拟式：que tu viennes。'],
 ["Bien qu'il ___ (pleuvoir), je vais au jardin.",'pleuve','虽然下雨，我还是去花园。','bien que 后面用虚拟式：qu’il pleuve。'],
 ["Je t'appelle pour que tu ___ (savoir) la vérité.",'saches','我打给你，好让你知道真相。','pour que 后面用虚拟式：que tu saches。'],
@@ -20,7 +20,7 @@ const GR=[
 ["Pendant que je dormais, le chat ___ (manger) le fromage.",'a mangé','我睡觉的时候，猫把奶酪吃了。','背景用未完成过去时，突发的动作用复合过去时：a mangé。'],
 ["Hier, elle ___ (aller) à Lyon en train.",'est allée','昨天她坐火车去了里昂。','aller 用 être 作助动词，过去分词配合主语：est allée。'],
 ["Nous nous ___ (lever) très tôt ce matin.",'sommes levés','我们今天早上起得很早。','代动词的复合过去时用 être：nous nous sommes levés。'],
-["Quand je suis arrivé, le train ___ (partir) cinq minutes plus tôt.",'était parti','我到的时候，火车五分钟前就开走了。','比过去更早的事用愈过去时：était parti。'],
+["Quand je suis arrivé·e, le train ___ (partir) cinq minutes plus tôt.",'était parti','我到的时候，火车五分钟前就开走了。','比过去更早的事用愈过去时：était parti。'],
 ["Des tomates ? Oui, j'___ ai planté beaucoup.",'en','番茄？对，我种了很多。','代替 des + 名词，用 en。'],
 ["Le marché ? J'___ vais tous les mardis.",'y','市场？我每周二都去。','代替地点用 y。'],
 ["Ces fleurs, je les ai ___ (acheter) pour toi.",'achetées','这些花我是买给你的。','直接宾语 les 在前面，过去分词要配合：achetées（阴性复数）。'],
@@ -38,7 +38,7 @@ const GR=[
 ["Il m'a demandé ___ je voulais du thé.",'si','他问我要不要茶。','转述一般疑问句用 si。'],
 ["Elle a dit qu'elle ___ (venir) le lendemain.",'viendrait','她说她第二天会来。','过去时间接引语里，将来时变成条件式：viendrait。'],
 ["Avant de ___ (partir), éteins la lumière.",'partir','走之前把灯关掉。','avant de 后面用动词原形。'],
-["Après ___ (finir) le travail, je suis rentré.",'avoir fini','做完工作以后我就回家了。','après 后面用不定式过去时：avoir fini。'],
+["Après ___ (finir) le travail, je suis rentré·e.",'avoir fini','做完工作以后我就回家了。','après 后面用不定式过去时：avoir fini。'],
 ["Je me ___ (souvenir) de mon premier jour à Paris.",'souviens','我记得到巴黎的第一天。','se souvenir de：je me souviens。']];
 async function journal(){const ids=shuf(GR.map((_,i)=>i)).sort((a,b)=>(S.gr[a]||0)-(S.gr[b]||0)).slice(0,3);let ok=0;
  for(let n=0;n<ids.length;n++){const i=ids[n],[t,a,z,r]=GR[i],good=await fill(null,`Mon journal，第 ${n+1} 条，共 3 条。把括号里的词变成合适的形式。`,t,a,z,r);if(good)ok++;S.gr[i]=good?Math.min(3,(S.gr[i]||0)+1):0;save()}}
